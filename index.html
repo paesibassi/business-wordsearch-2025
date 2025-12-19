@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office & Business Word Search</title>
+    <style>
+        @media print {
+            button { display: none; }
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            gap: 2px;
+            margin: 20px 0;
+            max-width: 600px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .word-list {
+            columns: 2;
+            column-gap: 40px;
+        }
+        
+        .word-list li {
+            margin-bottom: 8px;
+            break-inside: avoid;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <h1>Office & Business Word Search</h1>
+    
+    <div class="instructions">
+        <strong>Instructions:</strong> Find all the office and business words hidden in the grid below. Words can be horizontal, vertical, or diagonal, reading forwards or backwards.
+    </div>
+    
+    <button onclick="generatePuzzle()">Generate New Puzzle</button>
+    <button onclick="window.print()">Print Puzzle</button>
+    
+    <div class="grid" id="grid"></div>
+    
+    <h3>Words to Find:</h3>
+    <ul class="word-list" id="wordList"></ul>
+    
+    <script>
+        const words = [
+            'MEETING', 'OFFICE', 'MANAGER', 'COMPUTER', 'EMAIL',
+            'DEADLINE', 'PROJECT', 'BUDGET', 'REPORT', 'CLIENT',
+            'DESK', 'PHONE', 'PRINTER', 'SCHEDULE', 'INVOICE',
+            'MEMO', 'CONFERENCE', 'AGENDA', 'CONTRACT', 'PROFIT'
+        ];
+        
+        const gridSize = 15;
+        let grid = [];
+        
+        function createEmptyGrid() {
+            grid = Array(gridSize).fill(null).map(() => Array(gridSize).fill(''));
+        }
+        
+        function canPlaceWord(word, row, col, dirRow, dirCol) {
+            for (let i = 0; i < word.length; i++) {
+                const newRow = row + dirRow * i;
+                const newCol = col + dirCol * i;
+                
+                if (newRow < 0 || newRow >= gridSize || newCol < 0 || newCol >= gridSize) {
+                    return false;
+                }
+                
+                if (grid[newRow][newCol] !== '' && grid[newRow][newCol] !== word[i]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        
+        function placeWord(word, row, col, dirRow, dirCol) {
+            for (let i = 0; i < word.length; i++) {
+                grid[row + dirRow * i][col + dirCol * i] = word[i];
+            }
+        }
+        
+        function generatePuzzle() {
+            createEmptyGrid();
+            
+            const directions = [
+                [0, 1],   // horizontal
+                [1, 0],   // vertical
+                [1, 1],   // diagonal down-right
+                [1, -1],  // diagonal down-left
+                [0, -1],  // horizontal backwards
+                [-1, 0],  // vertical backwards
+                [-1, -1], // diagonal up-left
+                [-1, 1]   // diagonal up-right
+            ];
+            
+            const shuffledWords = [...words].sort(() => Math.random() - 0.5);
+            
+            for (const word of shuffledWords) {
+                let placed = false;
+                let attempts = 0;
+                
+                while (!placed && attempts < 100) {
+                    const row = Math.floor(Math.random() * gridSize);
+                    const col = Math.floor(Math.random() * gridSize);
+                    const [dirRow, dirCol] = directions[Math.floor(Math.random() * directions.length)];
+                    
+                    if (canPlaceWord(word, row, col, dirRow, dirCol)) {
+                        placeWord(word, row, col, dirRow, dirCol);
+                        placed = true;
+                    }
+                    attempts++;
+                }
+            }
+            
+            // Fill empty cells with random letters
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grid[i][j] === '') {
+                        grid[i][j] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                    }
+                }
+            }
+            
+            displayGrid();
+            displayWordList();
+        }
+        
+        function displayGrid() {
+            const gridElement = document.getElementById('grid');
+            gridElement.innerHTML = '';
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.textContent = grid[i][j];
+                    gridElement.appendChild(cell);
+                }
+            }
+        }
+        
+        function displayWordList() {
+            const listElement = document.getElementById('wordList');
+            listElement.innerHTML = '';
+            
+            const sortedWords = [...words].sort();
+            sortedWords.forEach(word => {
+                const li = document.createElement('li');
+                li.textContent = word;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // Generate initial puzzle
+        generatePuzzle();
+    </script>
+</body>
+</html>
